@@ -12,22 +12,24 @@
         "Source: " + source.hostname + "\n" +
         "Repository: " + parts[0] + "/" + parts[1] + "\n" +
         "Fetched: " + fetched + " IST\n\n" +
-        "Enter PRESENT roll numbers separated by commas or spaces:"
+        "Enter last THREE digits of PRESENT students' registration numbers:"
     );
 
     if (!s || !s.trim()) return;
 
     const a = s.trim().split(/[\s,;↵]+/);
 
-    if (a.some(x => !/^\d+$/.test(x) || Number(x) < 1))
-        return alert("Invalid roll numbers");
+    if (a.some(x => !/^\d{1,3}$/.test(x)))
+        return alert("Invalid input. Enter only the last three digits.");
 
-    const present = new Set(a.map(Number));
+    const present = new Set(a.map(x => x.padStart(3, "0")));
+
+    // Verify processed input
     if (!confirm(
-    "Roll numbers processed: " + present.size +
-    "\n\n" + [...present].join(", ") +
-    "\n\nAre these roll numbers correct?"
-)) return;
+        "Registration numbers processed: " + present.size +
+        "\n\n" + [...present].join(", ") +
+        "\n\nAre these numbers correct?"
+    )) return;
 
     const boxes = [...document.querySelectorAll(
         'input[type="checkbox"][name^="studentList["][name$=".checked"]'
@@ -36,40 +38,58 @@
     if (!boxes.length)
         return alert("Attendance list not found");
 
-    const rows = boxes.map(b => ({
-        b,
-        r: Number(b.closest("tr")?.cells[0]?.textContent.trim())
-    }));
+    // Extract registration number instead of serial number
+    const rows = boxes.map(b => {
+        const cell = b.closest("td");
 
-    const rolls = new Set(rows.map(x => x.r));
+        const reg = cell?.parentElement
+            ?.cells[cell.cellIndex - 2]
+            ?.textContent.trim() || "";
 
-    if (rows.some(x => !Number.isInteger(x.r) ||
-        x.r < 1 || x.b.matches(":disabled")) ||
-        rolls.size !== rows.length)
+        return {
+            b,
+            reg,
+            r: /^\d{3,}$/.test(reg) ? reg.slice(-3) : null
+        };
+    });
+
+    if (rows.some(x => x.r === null || x.b.matches(":disabled")))
         return alert("Invalid or locked attendance list");
 
+    // Prevent ambiguity if registration suffixes are duplicated
+    const rolls = new Set(rows.map(x => x.r));
+
+    if (rolls.size !== rows.length)
+        return alert(
+            "Duplicate registration number suffixes detected. " +
+            "No attendance marked. Please verify manually."
+        );
+
     if (rows.some(x => x.b.checked))
-        return alert("Existing attendance detected. No changes made. Please correct manually.");
+        return alert(
+            "Existing attendance detected. " +
+            "No changes made. Please correct manually."
+        );
 
     const invalid = [...present].filter(r => !rolls.has(r));
 
     if (invalid.length)
-        return alert("Roll numbers not found: " + invalid.join(", "));
+        return alert(
+            "Registration numbers not found: " + invalid.join(", ")
+        );
 
     const absent = rows.filter(x => !present.has(x.r));
 
-
-if (!confirm(
-    "Total students: " + rows.length +
-    "\nPresent: " + present.size +
-    "\nAbsent: " + absent.length +
-    "\n\nPresent roll numbers:\n" +
-    ([...present].join(", ") || "None") +
-    "\n\nAbsent roll numbers:\n" +
-    (absent.map(x => x.r).join(", ") || "None") +
-    "\n\nConfirm the complete class is loaded. Proceed?"
-)) return;
-
+    if (!confirm(
+        "Total students: " + rows.length +
+        "\nPresent: " + present.size +
+        "\nAbsent: " + absent.length +
+        "\n\nPresent registration suffixes:\n" +
+        ([...present].join(", ") || "None") +
+        "\n\nAbsent registration suffixes:\n" +
+        (absent.map(x => x.r).join(", ") || "None") +
+        "\n\nConfirm the complete class is loaded. Proceed?"
+    )) return;
 
     absent.forEach(({b}) => {
         if (!b.checked) b.click();
@@ -80,7 +100,8 @@ if (!confirm(
     );
 
     alert(errors.length
-        ? "Verify roll numbers: " + errors.map(x => x.r).join(", ")
+        ? "Verify registration numbers: " +
+          errors.map(x => x.r).join(", ")
         : "Attendance marked successfully!\n\nPresent: " +
           present.size + "\nAbsent: " + absent.length +
           "\n\nVerify before submitting.");
