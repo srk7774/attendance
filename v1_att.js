@@ -87,7 +87,7 @@
         "\nPresent: " + present.size +
         "\nAbsent: " + absent.length +
         "\n\nPresent registration suffixes:\n" +
-        ([...present].join(", ") || "None") +
+        ([...present].sort((a, b) => Number(a) - Number(b)).join(", ") || "None") +
         "\n\nAbsent registration suffixes:\n" +
         (absent.map(x => x.r).join(", ") || "None") +
         "\n\nConfirm the complete class is loaded. Proceed?"
