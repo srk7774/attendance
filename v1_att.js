@@ -17,7 +17,7 @@
 
     if (!s || !s.trim()) return;
 
-    const a = s.trim().split(/[\s,]+/);
+    const a = s.trim().split(/[\s,;↵]+/);
 
     if (a.some(x => !/^\d+$/.test(x) || Number(x) < 1))
         return alert("Invalid roll numbers");
@@ -53,14 +53,18 @@
 
     const absent = rows.filter(x => !present.has(x.r));
 
-    if (!confirm(
-        "Total students: " + rows.length +
-        "\nPresent: " + present.size +
-        "\nAbsent: " + absent.length +
-        "\n\nAbsent roll numbers:\n" +
-        (absent.map(x => x.r).join(", ") || "None") +
-        "\n\nConfirm the complete class is loaded. Proceed?"
-    )) return;
+
+if (!confirm(
+    "Total students: " + rows.length +
+    "\nPresent: " + present.size +
+    "\nAbsent: " + absent.length +
+    "\n\nPresent roll numbers:\n" +
+    ([...present].join(", ") || "None") +
+    "\n\nAbsent roll numbers:\n" +
+    (absent.map(x => x.r).join(", ") || "None") +
+    "\n\nConfirm the complete class is loaded. Proceed?"
+)) return;
+
 
     absent.forEach(({b}) => {
         if (!b.checked) b.click();
