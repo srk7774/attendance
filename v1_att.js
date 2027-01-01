@@ -23,6 +23,11 @@
         return alert("Invalid roll numbers");
 
     const present = new Set(a.map(Number));
+    if (!confirm(
+    "Roll numbers processed: " + present.size +
+    "\n\n" + [...present].join(", ") +
+    "\n\nAre these roll numbers correct?"
+)) return;
 
     const boxes = [...document.querySelectorAll(
         'input[type="checkbox"][name^="studentList["][name$=".checked"]'
