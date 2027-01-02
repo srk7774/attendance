@@ -22,8 +22,9 @@
     if (a.some(x => !/^\d{1,3}$/.test(x)))
         return alert("Invalid input. Enter only the last three digits.");
 
-    const present = new Set(
-    a.map(x => x.padStart(3, "0")).sort((a, b) => Number(a) - Number(b))
+const present = Object.freeze(
+    [...new Set(a.map(x => x.padStart(3, "0")))]
+    .sort((a, b) => Number(a) - Number(b))
 );
 
     // Verify processed input
